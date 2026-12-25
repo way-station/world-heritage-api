@@ -6,10 +6,12 @@ on:
     paths:
       - "src/**/*.php"
       - "src/composer.lock"
+      - ".github/workflows/server_test.yml"
   push:
     paths:
       - "src/**/*.php"
       - "src/composer.lock"
+      - ".github/workflows/server_test.yml"
   workflow_dispatch: {}
 
 jobs:
