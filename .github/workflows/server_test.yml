@@ -20,8 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0', '8.1', '8.2']
-        Laravel: ['8.*', '9.*', '10.*']
+        php: ['8.2', '8.4']
 
     services:
       mysql:
@@ -46,7 +45,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
+          php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: pcov
 
