@@ -1,16 +1,8 @@
-FROM composer:2.6 AS vendor
-WORKDIR /app
-COPY src/ .
-RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
- && composer dump-autoload -o
-
 FROM php:8.2-fpm-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nginx ca-certificates curl tzdata gettext-base \
-    git unzip \
-    libonig-dev \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring \
+    nginx gettext-base unzip \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2.6 /usr/bin/composer /usr/bin/composer
@@ -23,10 +15,6 @@ RUN sed -ri 's/^\s*(user|pid)\b/# &/g' /etc/nginx/nginx.conf
 RUN rm -f /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf
 
 WORKDIR /var/www
-
-COPY --chown=www-data:www-data --from=vendor /app /var/www
-RUN chown -R www-data:www-data storage bootstrap/cache \
- && chmod -R g+rwX storage bootstrap/cache
 
 ENV COMPOSER_HOME=/var/www/.composer
 ENV COMPOSER_CACHE_DIR=/var/www/.composer/cache
