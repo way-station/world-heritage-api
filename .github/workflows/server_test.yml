@@ -1,16 +1,26 @@
 name: Server Test
 
 on:
+  # Runs on every PR, whatever the base (main, a parent branch, or dev).
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
     paths:
       - "src/**/*.php"
       - "src/composer.lock"
+      - ".github/workflows/server_test.yml"
+  # Only main: post-merge check and the Codecov base report.
+  # Pushes to PR branches are already covered by pull_request.
   push:
+    branches: [main]
     paths:
       - "src/**/*.php"
       - "src/composer.lock"
+      - ".github/workflows/server_test.yml"
   workflow_dispatch: {}
+
+concurrency:
+  group: server-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   laravel:
@@ -20,8 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0', '8.1', '8.2']
-        Laravel: ['8.*', '9.*', '10.*']
+        php: ['8.2', '8.4']
 
     services:
       mysql:
@@ -46,7 +55,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
+          php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: pcov
 
