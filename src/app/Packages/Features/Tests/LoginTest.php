@@ -32,9 +32,9 @@ class LoginTest extends TestCase
         }
     }
 
-    private function seedUser(string $email, string $password): User
+    private function seedUser(string $email, string $password): void
     {
-        return User::create([
+        User::create([
             'first_name'              => 'John',
             'last_name'               => 'Doe',
             'email'                   => $email,
