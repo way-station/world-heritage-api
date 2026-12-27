@@ -37,11 +37,11 @@
 ## Test Results / テスト結果
 
 （実行したテストのメソッド名を列挙）
-
-Closes #xxx
 ```
 
 - PR description に Claude の署名（`Generated with Claude Code` など）を含めない
+- PR description に `Closes #xxx`（`Fixes` / `Resolves` も同様）を書かない。Issue との紐付けは GraphQL の `addCloseIssueReferences` で行う
+- PR description に「修正前はテストが落ちる」という報告を書かない。Test Results には修正後の結果だけを書く
 
 ## Testing Rules
 
