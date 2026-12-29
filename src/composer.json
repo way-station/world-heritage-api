@@ -19,7 +19,6 @@
     },
     "require-dev": {
         "carthage-software/mago": "^1.2",
-        "driftingly/rector-laravel": "^2.1",
         "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.1",
         "laravel/pint": "^1.13",
