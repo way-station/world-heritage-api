@@ -40,7 +40,6 @@ class CreateUserTest extends TestCase
             'email'             => $faker->unique()->safeEmail(),
             'password'          => $faker->password(8),
             'age_range'         => $faker->randomElement(['teens', '20s', '30s', '40s', '50s', '60plus']),
-            'subscription_tier' => $faker->randomElement(['free', 'premium']),
         ], $overrides);
     }
 
@@ -62,6 +61,26 @@ class CreateUserTest extends TestCase
                 ],
             ])
             ->assertJsonFragment(['status' => 'success']);
+    }
+
+    public function test_create_user_ignores_subscription_fields_in_the_request(): void
+    {
+        $payload = $this->validPayload([
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
+        ]);
+
+        $response = $this->postJson('/api/v1/user/create', $payload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.subscription_tier', 'free')
+            ->assertJsonPath('data.subscription_expires_at', null);
+
+        $this->assertDatabaseHas('users', [
+            'email'                   => $payload['email'],
+            'subscription_tier'       => 'free',
+            'subscription_expires_at' => null,
+        ]);
     }
 
     public function test_create_user_returns_500_when_required_key_is_missing(): void

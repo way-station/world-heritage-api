@@ -19,7 +19,6 @@ class CreateUserCommandTest extends TestCase
             'email'             => $faker->unique()->safeEmail(),
             'password'          => $faker->password(8),
             'age_range'         => $faker->randomElement(['teens', '20s', '30s', '40s', '50s', '60plus']),
-            'subscription_tier' => $faker->randomElement(['free', 'premium']),
         ], $overrides);
     }
 
@@ -33,17 +32,17 @@ class CreateUserCommandTest extends TestCase
         $this->assertSame($data['email'], $command->email);
         $this->assertSame($data['password'], $command->password);
         $this->assertSame($data['age_range'], $command->ageRange);
-        $this->assertSame($data['subscription_tier'], $command->subscriptionTier);
-        $this->assertNull($command->subscriptionExpiresAt);
     }
 
-    public function test_fromArray_sets_subscription_expires_at_when_provided(): void
+    public function test_fromArray_does_not_take_subscription_fields(): void
     {
         $command = CreateUserCommand::fromArray($this->validData([
-            'subscription_expires_at' => '2027-01-01 00:00:00',
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
         ]));
 
-        $this->assertSame('2027-01-01 00:00:00', $command->subscriptionExpiresAt);
+        $this->assertFalse(property_exists($command, 'subscriptionTier'));
+        $this->assertFalse(property_exists($command, 'subscriptionExpiresAt'));
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('missingKeyProvider')]
@@ -67,15 +66,5 @@ class CreateUserCommandTest extends TestCase
             ['password'],
             ['age_range'],
         ];
-    }
-
-    public function test_fromArray_allows_subscription_tier_to_be_omitted(): void
-    {
-        $data = $this->validData();
-        unset($data['subscription_tier']);
-
-        $command = CreateUserCommand::fromArray($data);
-
-        $this->assertNull($command->subscriptionTier);
     }
 }
