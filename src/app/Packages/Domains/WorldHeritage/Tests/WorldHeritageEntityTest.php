@@ -8,10 +8,9 @@ use App\Models\WorldHeritageDescription;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 use App\Packages\Domains\WorldHeritage\WorldHeritageEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \App\Packages\Domains\WorldHeritage\WorldHeritageEntity
- */
+#[CoversClass(WorldHeritageEntity::class)]
 class WorldHeritageEntityTest extends TestCase
 {
     protected function setUp(): void

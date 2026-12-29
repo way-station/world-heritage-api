@@ -19,9 +19,9 @@ class WorldHeritageController extends Controller
         GetWorldHeritagesUseCase $useCase
     ): JsonResponse
     {
-        $currentPage = $request->get('current_page', 1);
-        $perPage = $request->get('per_page', 30);
-        $order = $request->get('order', 'asc');
+        $currentPage = $request->input('current_page', 1);
+        $perPage = $request->input('per_page', 30);
+        $order = $request->input('order', 'asc');
 
         $dto = $useCase->handle($currentPage, $perPage, $order);
 
