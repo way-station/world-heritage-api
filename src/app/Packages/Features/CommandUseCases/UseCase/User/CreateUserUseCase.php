@@ -22,8 +22,9 @@ final class CreateUserUseCase
             'last_name'               => $command->lastName,
             'email'                   => $command->email,
             'age_range'               => $command->ageRange,
-            'subscription_tier'       => $command->subscriptionTier ?? SubscriptionTier::Free->value,
-            'subscription_expires_at' => $command->subscriptionExpiresAt,
+            // A new user always starts on the free plan. The plan is never taken from the request.
+            'subscription_tier'       => SubscriptionTier::Free->value,
+            'subscription_expires_at' => null,
             'password_hash'           => bcrypt($command->password),
         ]);
 

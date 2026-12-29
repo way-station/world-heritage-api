@@ -30,7 +30,6 @@ class CreateUserUseCaseTest extends TestCase
             'email'             => $faker->unique()->safeEmail(),
             'password'          => $faker->password(8),
             'age_range'         => $faker->randomElement(['teens', '20s', '30s', '40s', '50s', '60plus']),
-            'subscription_tier' => 'free',
         ], $overrides));
     }
 
@@ -94,5 +93,31 @@ class CreateUserUseCaseTest extends TestCase
         (new CreateUserUseCase($repository))->handle($command);
 
         $this->assertSame('free', $passedEntity->getSubscription()->getTier()->value);
+    }
+
+    public function test_handle_creates_free_plan_even_when_subscription_fields_are_sent(): void
+    {
+        $command = $this->buildCommand([
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
+        ]);
+        $dto = $this->buildDto();
+        $passedEntity = null;
+
+        /** @var UserRepositroyInterface|MockInterface $repository */
+        $repository = Mockery::mock(UserRepositroyInterface::class);
+        $repository->shouldReceive('createUser')
+            ->once()
+            ->with(Mockery::on(function (UserEntity $entity) use (&$passedEntity) {
+                $passedEntity = $entity;
+
+                return true;
+            }))
+            ->andReturn($dto);
+
+        (new CreateUserUseCase($repository))->handle($command);
+
+        $this->assertSame('free', $passedEntity->getSubscription()->getTier()->value);
+        $this->assertNull($passedEntity->getSubscription()->getExpiresAt());
     }
 }
