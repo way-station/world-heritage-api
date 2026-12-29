@@ -19,7 +19,6 @@ class UpdateUserCommandTest extends TestCase
             'last_name'         => $faker->lastName(),
             'email'             => $faker->unique()->safeEmail(),
             'age_range'         => $faker->randomElement(['teens', '20s', '30s', '40s', '50s', '60plus']),
-            'subscription_tier' => $faker->randomElement(['free', 'premium']),
         ], $overrides);
     }
 
@@ -33,17 +32,17 @@ class UpdateUserCommandTest extends TestCase
         $this->assertSame($data['last_name'], $command->lastName);
         $this->assertSame($data['email'], $command->email);
         $this->assertSame($data['age_range'], $command->ageRange);
-        $this->assertSame($data['subscription_tier'], $command->subscriptionTier);
-        $this->assertNull($command->subscriptionExpiresAt);
     }
 
-    public function test_fromArray_sets_subscription_expires_at_when_provided(): void
+    public function test_fromArray_does_not_take_subscription_fields(): void
     {
         $command = UpdateUserCommand::fromArray($this->validData([
-            'subscription_expires_at' => '2027-01-01 00:00:00',
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
         ]));
 
-        $this->assertSame('2027-01-01 00:00:00', $command->subscriptionExpiresAt);
+        $this->assertFalse(property_exists($command, 'subscriptionTier'));
+        $this->assertFalse(property_exists($command, 'subscriptionExpiresAt'));
     }
 
     public function test_fromArray_throws_when_id_is_missing(): void
@@ -75,7 +74,6 @@ class UpdateUserCommandTest extends TestCase
             ['last_name'],
             ['email'],
             ['age_range'],
-            ['subscription_tier'],
         ];
     }
 
