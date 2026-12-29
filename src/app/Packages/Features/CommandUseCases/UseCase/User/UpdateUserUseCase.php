@@ -28,8 +28,9 @@ final class UpdateUserUseCase
             'last_name'               => $command->lastName ?? $existing->lastName,
             'email'                   => $command->email ?? $existing->email,
             'age_range'               => $command->ageRange ?? $existing->ageRange,
-            'subscription_tier'       => $command->subscriptionTier ?? $existing->subscriptionTier,
-            'subscription_expires_at' => $command->subscriptionExpiresAt ?? $existing->subscriptionExpiresAt,
+            // The plan is never changed from the request; only a trusted path such as billing may change it.
+            'subscription_tier'       => $existing->subscriptionTier,
+            'subscription_expires_at' => $existing->subscriptionExpiresAt,
         ]);
 
         return $this->userRepository->updateUser($entity);

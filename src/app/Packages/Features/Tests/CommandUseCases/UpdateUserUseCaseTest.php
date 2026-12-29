@@ -31,7 +31,6 @@ class UpdateUserUseCaseTest extends TestCase
             'last_name'         => $faker->lastName(),
             'email'             => $faker->unique()->safeEmail(),
             'age_range'         => $faker->randomElement(['teens', '20s', '30s', '40s', '50s', '60plus']),
-            'subscription_tier' => 'free',
         ], $overrides));
     }
 
@@ -96,6 +95,36 @@ class UpdateUserUseCaseTest extends TestCase
         (new UpdateUserUseCase($repository))->handle($command);
 
         $this->assertSame($existing->firstName, $passedEntity->getFirstName());
+    }
+
+    public function test_handle_keeps_existing_plan_even_when_subscription_fields_are_sent(): void
+    {
+        $command = $this->buildCommand([
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
+        ]);
+        $existing = $this->buildDto($command->id);
+        $passedEntity = null;
+
+        /** @var UserRepositroyInterface|MockInterface $repository */
+        $repository = Mockery::mock(UserRepositroyInterface::class);
+        $repository->shouldReceive('findById')
+            ->once()
+            ->with($command->id)
+            ->andReturn($existing);
+        $repository->shouldReceive('updateUser')
+            ->once()
+            ->with(Mockery::on(function (UserEntity $entity) use (&$passedEntity) {
+                $passedEntity = $entity;
+
+                return true;
+            }))
+            ->andReturn($existing);
+
+        (new UpdateUserUseCase($repository))->handle($command);
+
+        $this->assertSame('free', $passedEntity->getSubscription()->getTier()->value);
+        $this->assertNull($passedEntity->getSubscription()->getExpiresAt());
     }
 
     public function test_handle_throws_when_user_not_found(): void
