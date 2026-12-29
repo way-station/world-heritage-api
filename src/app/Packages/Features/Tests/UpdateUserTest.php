@@ -54,7 +54,6 @@ class UpdateUserTest extends TestCase
             'last_name'         => $faker->lastName(),
             'email'             => $faker->unique()->safeEmail(),
             'age_range'         => '30s',
-            'subscription_tier' => 'premium',
         ], $overrides);
     }
 
@@ -82,6 +81,26 @@ class UpdateUserTest extends TestCase
                 'status' => 'success',
                 'email'  => 'updated@example.com',
             ]);
+    }
+
+    public function test_update_user_ignores_subscription_fields_in_the_request(): void
+    {
+        $user = $this->seedUser();
+
+        $response = $this->patchJson("/api/v1/users/{$user->id}", $this->validPayload([
+            'subscription_tier'       => 'premium',
+            'subscription_expires_at' => '2099-12-31 23:59:59',
+        ]));
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.subscription_tier', 'free')
+            ->assertJsonPath('data.subscription_expires_at', null);
+
+        $this->assertDatabaseHas('users', [
+            'id'                      => $user->id,
+            'subscription_tier'       => 'free',
+            'subscription_expires_at' => null,
+        ]);
     }
 
     public function test_update_user_returns_404_when_user_not_found(): void
