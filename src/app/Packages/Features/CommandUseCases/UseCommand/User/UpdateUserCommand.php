@@ -12,8 +12,6 @@ final class UpdateUserCommand
         public readonly ?string $lastName,
         public readonly ?string $email,
         public readonly ?string $ageRange,
-        public readonly ?string $subscriptionTier,
-        public readonly ?string $subscriptionExpiresAt,
     ) {}
 
     // Fields other than `id` are optional: this supports partial updates,
@@ -31,8 +29,6 @@ final class UpdateUserCommand
             lastName:              $data['last_name'] ?? null,
             email:                 $data['email'] ?? null,
             ageRange:              $data['age_range'] ?? null,
-            subscriptionTier:      $data['subscription_tier'] ?? null,
-            subscriptionExpiresAt: $data['subscription_expires_at'] ?? null,
         );
     }
 }
