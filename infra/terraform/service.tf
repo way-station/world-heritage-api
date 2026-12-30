@@ -7,7 +7,7 @@
 # For the same reason Terraform cannot see changes made in the Koyeb console to
 # anything inside definition: `plan` stays clean. Change the settings here only.
 #
-# Environment variables are added in #737 (plain values) and #738 (Secrets).
+# Plain environment variables are below (#737); Secret references come in #738.
 resource "koyeb_service" "api" {
   app_name = koyeb_app.api.name
 
@@ -16,6 +16,72 @@ resource "koyeb_service" "api" {
     type       = "WEB"
     regions    = ["was"]
     skip_cache = true
+
+    # Plain values only: no secret may be written here (#737). Kept sorted by key.
+    env {
+      key   = "ALGOLIA_APP_ID"
+      value = "12FL7W2GKL"
+    }
+
+    env {
+      key   = "ALGOLIA_INDEX"
+      value = "world_heritages"
+    }
+
+    env {
+      key   = "APP_DEBUG"
+      value = "false"
+    }
+
+    env {
+      key   = "APP_ENV"
+      value = "production"
+    }
+
+    # The app's *.koyeb.app domain, which stays with the imported app.
+    env {
+      key   = "APP_URL"
+      value = "https://changing-cynde-matthew-dev-9721bc8a.koyeb.app"
+    }
+
+    env {
+      key   = "DB_CONNECTION"
+      value = "mysql"
+    }
+
+    env {
+      key   = "DB_DATABASE"
+      value = "defaultdb"
+    }
+
+    env {
+      key   = "DB_PORT"
+      value = "22379"
+    }
+
+    # Origin of the GitHub Pages frontend: the CORS allowed origin and Sanctum's stateful domain.
+    # An origin has no path, so /world-heritage-frontend/ is left out.
+    env {
+      key   = "FRONTEND_URL"
+      value = "https://way-station.github.io"
+    }
+
+    # Koyeb collects the container's stderr.
+    env {
+      key   = "LOG_CHANNEL"
+      value = "stderr"
+    }
+
+    # The production image's nginx listens on $PORT; it must match ports and routes above.
+    env {
+      key   = "PORT"
+      value = "8000"
+    }
+
+    env {
+      key   = "SESSION_DRIVER"
+      value = "cookie"
+    }
 
     # Free instance that scales to zero when idle. The provider has no setting
     # for the sleep delay, so Koyeb's default applies.
