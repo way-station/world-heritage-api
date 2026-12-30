@@ -1,0 +1,43 @@
+# Build context is the repository root.
+# Keep secrets and machine-local files out of every image built from here.
+
+.git
+.github
+.idea
+.vscode
+**/.DS_Store
+
+# Secrets: configuration comes from runtime environment variables.
+src/.env
+src/.env.*
+!src/.env.example
+src/.config/
+src/storage/certs/
+src/auth.json
+
+# Rebuilt inside the image.
+src/vendor/
+src/node_modules/
+src/public/build/
+src/public/hot
+src/bootstrap/cache/*.php
+
+# Runtime files written by the app (the .gitignore placeholders keep the folders).
+src/storage/logs/*.log
+src/storage/framework/cache/data/*
+!src/storage/framework/cache/data/.gitignore
+src/storage/framework/sessions/*
+!src/storage/framework/sessions/.gitignore
+src/storage/framework/views/*
+!src/storage/framework/views/.gitignore
+src/storage/framework/testing/*
+!src/storage/framework/testing/.gitignore
+src/storage/app/public/*
+!src/storage/app/public/.gitignore
+
+# Local tool state.
+src/.composer/
+src/.phpunit.cache/
+src/.phpunit.result.cache
+src/.bash_history
+src/.claude/
