@@ -20,8 +20,55 @@ No resources are defined yet: the existing app and service will be imported (#73
 cd infra/terraform
 terraform init       # downloads the provider pinned in .terraform.lock.hcl
 terraform validate
+export KOYEB_TOKEN="$(security find-generic-password -a "$USER" -s koyeb-terraform -w)"
 terraform plan       # needs KOYEB_TOKEN
 ```
+
+## Koyeb API token / Koyeb の API トークン
+
+The provider reads a Koyeb API token from the `KOYEB_TOKEN` environment variable. Use a token made only for Terraform (named `terraform` in Koyeb), so it can be revoked without touching anything else. Never write it into a `.tf` / `.tfvars` file, a commit, an Issue or a chat.
+プロバイダは環境変数 `KOYEB_TOKEN` から Koyeb の API トークンを読みます。Terraform 専用のトークン（Koyeb 上の名前は `terraform`）を使い、ほかに影響を出さずに無効にできるようにします。`.tf` / `.tfvars`、コミット、Issue、チャットには絶対に書かないでください。
+
+### Local / 手元
+
+The token is kept in the macOS keychain, so it is never in a file or in the shell history.
+トークンは macOS のキーチェーンに保存し、ファイルにもシェルの履歴にも残しません。
+
+1. Koyeb: Settings → API → create a token, and copy it / Settings → API でトークンを作ってコピーする
+2. Save the clipboard into the keychain (only the text `$(pbpaste)` goes into the history) / クリップボードの値をキーチェーンに保存する（履歴に残るのは `$(pbpaste)` という文字列だけ）
+
+   ```bash
+   security add-generic-password -U -a "$USER" -s koyeb-terraform -w "$(pbpaste)"
+   ```
+
+3. Copy something else to clear the clipboard / 別の文字列をコピーしてクリップボードから消す
+4. Before running Terraform / Terraform を実行する前に
+
+   ```bash
+   export KOYEB_TOKEN="$(security find-generic-password -a "$USER" -s koyeb-terraform -w)"
+   ```
+
+### CI
+
+GitHub Actions reads the same token from the repository secret `KOYEB_TOKEN` (`${{ secrets.KOYEB_TOKEN }}`). Secrets are not passed to workflows triggered from forks.
+GitHub Actions はリポジトリの secret `KOYEB_TOKEN`（`${{ secrets.KOYEB_TOKEN }}`）から同じトークンを読みます。fork からの PR で動くワークフローには secret は渡りません。
+
+To set or replace it from the keychain without printing it / キーチェーンから値を表示せずに登録・更新する:
+
+```bash
+security find-generic-password -a "$USER" -s koyeb-terraform -w | tr -d '\n' | gh secret set KOYEB_TOKEN -R way-station/world-heritage-api
+```
+
+### Rotating the token / トークンの入れ替え
+
+Rotate it when someone who had it leaves, when it may have leaked, or at least once a year.
+持っていた人が抜けたとき、漏れた可能性があるとき、または少なくとも年に 1 回入れ替えます。
+
+1. Create a new token in Koyeb (Settings → API) / Koyeb で新しいトークンを作る
+2. Update the keychain with step 2 of "Local" (`-U` overwrites the item) / 「手元」の手順 2 でキーチェーンを更新する（`-U` で上書き）
+3. Update the repository secret with the command in "CI" / 「CI」のコマンドでリポジトリの secret を更新する
+4. Check: `terraform plan` locally, and the next CI run / 手元の `terraform plan` と次の CI の実行で確認する
+5. Delete the old token in Koyeb / Koyeb で古いトークンを削除する
 
 ## State / state の置き場所
 
