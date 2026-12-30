@@ -8,8 +8,8 @@ Terraform に import する前に、Koyeb の今の設定を書き出したも�
 The API runs nowhere today: both API services were paused on 2026-09-02. They are copies of each other (same repository, branch, builder, environment variable names; the last deployment, 2026-08-18, went to both). The difference is the instance and scaling.
 今、API はどこでも動いていません。API のサービスは 2 つとも 2026-09-02 に停止しています。2 つは同じ内容の複製で（リポジトリ・ブランチ・Builder・環境変数の名前が同じ。最後のデプロイ 2026-08-18 も両方に同時に入った）、違いはインスタンスとスケーリングだけです。
 
-Which service to keep and import is decided in #735 / #736; the other is deleted.
-どちらを残して import するかは #735 / #736 で決め、もう一方は削除します。
+Decided: keep `changing-cynde` (instance `free`, scales to zero) and import it in #735 / #736; delete `intelligent-margery` (instance `nano`, paid). The instance can be raised later through a Terraform diff if the API must stay awake.
+決定: `changing-cynde`（`free`、アクセスがないと止まる）を残して #735 / #736 で import し、`intelligent-margery`（`nano`、有料）は削除します。常に起動させる必要が出たら、Terraform の差分でインスタンスを上げます。
 
 ## Apps / アプリ
 
