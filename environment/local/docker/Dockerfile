@@ -7,12 +7,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-RUN mkdir -p /etc/nginx/conf.d /var/cache/nginx /var/log/nginx /run/nginx \
- && mkdir -p /var/lib/nginx/body /var/lib/nginx/fastcgi /var/lib/nginx/proxy /var/lib/nginx/tmp \
- && chown -R www-data:www-data /etc/nginx /var/cache/nginx /var/log/nginx /run/nginx /var/lib/nginx
+RUN chown -R www-data:www-data /etc/nginx/conf.d /var/log/nginx /var/lib/nginx
 
 RUN sed -ri 's/^\s*(user|pid)\b/# &/g' /etc/nginx/nginx.conf
-RUN rm -f /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf
+RUN rm -f /etc/nginx/sites-enabled/default
 
 WORKDIR /var/www
 
