@@ -7,7 +7,8 @@
 # For the same reason Terraform cannot see changes made in the Koyeb console to
 # anything inside definition: `plan` stays clean. Change the settings here only.
 #
-# Plain environment variables are below (#737); Secret references come in #738.
+# Plain environment variables are below (#737), then the secret ones (#738).
+# Secret values live only in Koyeb Secrets; Terraform refers to them by name.
 resource "koyeb_service" "api" {
   app_name = koyeb_app.api.name
 
@@ -81,6 +82,43 @@ resource "koyeb_service" "api" {
     env {
       key   = "SESSION_DRIVER"
       value = "cookie"
+    }
+
+    # Secret references only: the value is set in Koyeb (Settings > Secrets), never here (#738).
+    # Kept sorted by key.
+    env {
+      key    = "ALGOLIA_ADMIN_KEY"
+      secret = "api-algolia-admin-key"
+    }
+
+    env {
+      key    = "ALGOLIA_SEARCH_KEY"
+      secret = "api-algolia-search-key"
+    }
+
+    env {
+      key    = "ALGOLIA_WRITE_KEY"
+      secret = "api-algolia-write-key"
+    }
+
+    env {
+      key    = "APP_KEY"
+      secret = "api-app-key"
+    }
+
+    env {
+      key    = "DB_HOST"
+      secret = "api-db-host"
+    }
+
+    env {
+      key    = "DB_PASSWORD"
+      secret = "api-db-password"
+    }
+
+    env {
+      key    = "DB_USERNAME"
+      secret = "api-db-username"
     }
 
     # Free instance that scales to zero when idle. The provider has no setting
