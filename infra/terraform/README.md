@@ -6,6 +6,9 @@ Manages the production Koyeb configuration (app, service, environment variables 
 No resources are defined yet: the existing app and service will be imported (#735, #736), not created.
 まだリソースは定義していません。既存のアプリとサービスは作り直さず import します（#735、#736）。
 
+The current Koyeb settings, recorded before the import, are in [INVENTORY.md](INVENTORY.md) (#734).
+import の前に書き出した Koyeb の今の設定は [INVENTORY.md](INVENTORY.md) にあります（#734）。
+
 ## Prerequisites / 前提
 
 - Terraform `~> 1.17` (macOS: `brew tap hashicorp/tap && brew install hashicorp/tap/terraform`)
