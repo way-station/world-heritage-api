@@ -8,8 +8,8 @@ Terraform に import する前に、Koyeb の今の設定を書き出したも�
 The API runs nowhere today: both API services were paused on 2026-09-02. They are copies of each other (same repository, branch, builder, environment variable names; the last deployment, 2026-08-18, went to both). The difference is the instance and scaling.
 今、API はどこでも動いていません。API のサービスは 2 つとも 2026-09-02 に停止しています。2 つは同じ内容の複製で（リポジトリ・ブランチ・Builder・環境変数の名前が同じ。最後のデプロイ 2026-08-18 も両方に同時に入った）、違いはインスタンスとスケーリングだけです。
 
-Decided: keep `changing-cynde` (instance `free`, scales to zero) and import it in #735 / #736; delete `intelligent-margery` (instance `nano`, paid). The instance can be raised later through a Terraform diff if the API must stay awake.
-決定: `changing-cynde`（`free`、アクセスがないと止まる）を残して #735 / #736 で import し、`intelligent-margery`（`nano`、有料）は削除します。常に起動させる必要が出たら、Terraform の差分でインスタンスを上げます。
+Decided: keep the app `changing-cynde` (imported in #735) and delete `intelligent-margery` (instance `nano`, paid). The service itself cannot be imported (the provider does not read `app_name` or `definition` back, so an import plans a replacement), so #736 declares a new one with the Dockerfile builder and the dashboard-made service is deleted before it is created. The instance stays `free`; it can be raised through a Terraform diff if the API must stay awake.
+決定: app `changing-cynde`（#735 で import 済み）を残し、`intelligent-margery`（`nano`、有料）は削除します。サービスは import できない（プロバイダが `app_name` と `definition` を読み込まず、import すると作り直しになる）ため、#736 で Dockerfile の Builder を使う新しいサービスを書き、作る前にダッシュボードで作ったサービスを削除します。インスタンスは `free` のままで、常に起動させる必要が出たら Terraform の差分で上げます。
 
 ## Apps / アプリ
 
@@ -56,6 +56,9 @@ Shared by both / 両方で共通:
 
 18 variables, the same names on both services. **All are plain values: none references a Koyeb Secret, and the organization has no Koyeb Secrets.** This includes keys and passwords (`APP_KEY`, `DB_PASSWORD`, `ALGOLIA_ADMIN_KEY`, `ALGOLIA_WRITE_KEY`). #738 moves them to Koyeb Secrets so their values stay out of Terraform code and state.
 2 つのサービスで同じ 18 個です。**すべて直接の値で、Koyeb Secret を参照しているものはありません。organization に Koyeb Secret もありません。** 鍵やパスワード（`APP_KEY`、`DB_PASSWORD`、`ALGOLIA_ADMIN_KEY`、`ALGOLIA_WRITE_KEY`）も直接の値です。#738 でこれらを Koyeb Secret に移し、値が Terraform のコードと state に入らないようにします。
+
+Update (2026-12-30, #736): `APP_KEY`, `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_ADMIN_KEY` and `ALGOLIA_WRITE_KEY` were copied into Koyeb Secrets (`api-app-key`, `api-db-host`, `api-db-username`, `api-db-password`, `api-algolia-search-key`, `api-algolia-admin-key`, `api-algolia-write-key`) without printing the values, and the `changing-cynde` service was saved (not deployed) with references to them.
+更新（2026-12-30、#736）: `APP_KEY`、`DB_HOST`、`DB_USERNAME`、`DB_PASSWORD`、`ALGOLIA_SEARCH_KEY`、`ALGOLIA_ADMIN_KEY`、`ALGOLIA_WRITE_KEY` を、値を表示せずに Koyeb Secret（`api-app-key`、`api-db-host`、`api-db-username`、`api-db-password`、`api-algolia-search-key`、`api-algolia-admin-key`、`api-algolia-write-key`）に写しました。`changing-cynde` のサービスは、それを参照する設定で保存だけしています（デプロイはしていません）。
 
 | Name | Kind / 種類 | Note / 備考 |
 |---|---|---|
