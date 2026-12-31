@@ -4,9 +4,11 @@
 # variables, and config:cache runs at container start (see entrypoint.sh).
 FROM php:8.4-fpm-bookworm
 
+# pdo_pgsql (#794) links against libpq5, which stays; libpq-dev is only for the build.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nginx gettext-base unzip \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql opcache \
+    nginx gettext-base unzip libpq5 libpq-dev \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql pdo_pgsql opcache \
+ && apt-get purge -y --auto-remove libpq-dev \
  && rm -rf /var/lib/apt/lists/*
 
 # ext-opentelemetry (#636): build it with PIE, then remove the build tools.
