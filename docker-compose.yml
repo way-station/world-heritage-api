@@ -13,6 +13,7 @@ services:
       PORT: 8080
     depends_on:
       - mysql
+      - postgres
     working_dir: /var/www
     volumes:
       - ./src:/var/www
@@ -48,6 +49,45 @@ services:
     networks:
       - heritage-net
 
+  # PostgreSQL replaces MySQL (#798). Both run side by side until the
+  # responses are compared (#792); MySQL is removed in #797.
+  # The major version matches production (decided in #798).
+  postgres:
+    image: postgres:17
+    container_name: heritage-postgres
+    environment:
+      POSTGRES_USER: world-heritage
+      POSTGRES_PASSWORD: world-heritage
+      POSTGRES_DB: world_heritage_local
+    ports:
+      - "127.0.0.1:2432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U world-heritage -d world_heritage_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - heritage-net
+
+  postgres_test:
+    image: postgres:17
+    container_name: heritage-postgres-test
+    environment:
+      POSTGRES_USER: world-heritage
+      POSTGRES_PASSWORD: world-heritage
+      POSTGRES_DB: world_heritage_test
+    ports:
+      - "127.0.0.1:2433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U world-heritage -d world_heritage_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - heritage-net
+
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
     container_name: heritage-phpmyadmin
@@ -68,3 +108,4 @@ networks:
 
 volumes:
   db_data:
+  pg_data:
