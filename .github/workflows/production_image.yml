@@ -59,6 +59,9 @@ jobs:
       - name: Check that ext-opentelemetry is loaded
         run: docker run --rm --entrypoint php wha-api:production -m | grep -qx opentelemetry
 
+      - name: Check that pdo_pgsql is loaded
+        run: docker run --rm --entrypoint php wha-api:production -m | grep -qx pdo_pgsql
+
       - name: Start the container and check it responds
         run: |
           app_key="base64:$(openssl rand -base64 32)"
