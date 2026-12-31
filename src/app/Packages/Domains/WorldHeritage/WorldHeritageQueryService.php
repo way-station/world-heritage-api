@@ -259,7 +259,7 @@ class WorldHeritageQueryService implements WorldHeritageQueryServiceInterface
 
     public function getEachRegionsHeritagesCount(): array
     {
-        $counts = $this->model
+        $countsByRegion = $this->model
             ->whereNotNull('study_region')
             ->where('study_region', '!=', StudyRegion::UNKNOWN->value)
             ->groupBy('study_region')
@@ -267,9 +267,12 @@ class WorldHeritageQueryService implements WorldHeritageQueryServiceInterface
             ->pluck('count', 'study_region')
             ->toArray();
 
+        // Build the result in StudyRegion order: GROUP BY has no defined row order,
+        // and MySQL and PostgreSQL return the groups differently.
+        $counts = [];
         foreach (StudyRegion::cases() as $region) {
             if ($region === StudyRegion::UNKNOWN) continue;
-            $counts[$region->value] ??= 0;
+            $counts[$region->value] = (int) ($countsByRegion[$region->value] ?? 0);
         }
 
         $counts[StudyRegion::ASIA->value] += 1;
