@@ -12,7 +12,7 @@ use App\Packages\Domains\User\UserRepository;
 use App\Packages\Domains\User\ValueObject\Email;
 use App\Packages\Features\QueryUseCases\Dto\User\UserDto;
 use Faker\Factory as FakerFactory;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class UserRepositoryTest extends TestCase
@@ -32,9 +32,9 @@ class UserRepositoryTest extends TestCase
     private function truncate(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             User::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

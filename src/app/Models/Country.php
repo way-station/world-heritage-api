@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Country extends Model
 {
     protected $table = 'countries';
-    protected $connection = 'mysql';
 
     protected $fillable = [
         'state_party_code',

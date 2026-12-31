@@ -4,7 +4,7 @@ namespace App\Packages\Domains\WorldHeritage\Tests;
 
 use App\Models\WorldHeritage;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -24,9 +24,9 @@ class ImportWorldHeritageSiteFromSplitFileIsTransboundaryTest extends TestCase
 
     private function truncate(): void
     {
-        DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+        Schema::disableForeignKeyConstraints();
         WorldHeritage::truncate();
-        DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
     }
 
     private function writeSplitFile(array $sites): string

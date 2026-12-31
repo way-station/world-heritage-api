@@ -12,6 +12,7 @@ use App\Packages\Features\CommandUseCases\UseCase\Favorite\RemoveFavoriteUseCase
 use App\Packages\Features\QueryUseCases\QueryServiceInterface\WorldHeritageQueryServiceInterface;
 use App\Packages\Features\QueryUseCases\UseCase\Favorite\GetFavoriteHeritagesUseCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Mockery;
 use RuntimeException;
 use Tests\TestCase;
@@ -42,12 +43,12 @@ class FavoriteControllerTest extends TestCase
     private function truncate(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
-            DB::connection('mysql')->table('user_favorite')->truncate();
-            DB::connection('mysql')->table('personal_access_tokens')->truncate();
+            Schema::disableForeignKeyConstraints();
+            DB::table('user_favorite')->truncate();
+            DB::table('personal_access_tokens')->truncate();
             WorldHeritage::truncate();
             User::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

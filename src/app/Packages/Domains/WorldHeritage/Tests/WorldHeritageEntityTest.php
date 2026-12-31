@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Models\WorldHeritage;
 use App\Models\WorldHeritageDescription;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 use App\Packages\Domains\WorldHeritage\WorldHeritageEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,12 +28,12 @@ class WorldHeritageEntityTest extends TestCase
     private function refresh(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             WorldHeritage::truncate();
             Country::truncate();
             DB::table('site_state_parties')->truncate();
             WorldHeritageDescription::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

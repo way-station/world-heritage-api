@@ -8,6 +8,7 @@ use App\Packages\Domains\Favorite\FavoriteRepository;
 use Exception;
 use Faker\Factory as FakerFactory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class FavoriteRepositoryTest extends TestCase
@@ -27,11 +28,11 @@ class FavoriteRepositoryTest extends TestCase
     private function truncate(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
-            DB::connection('mysql')->table('user_favorite')->truncate();
+            Schema::disableForeignKeyConstraints();
+            DB::table('user_favorite')->truncate();
             WorldHeritage::truncate();
             User::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 
