@@ -47,17 +47,24 @@ resource "koyeb_service" "api" {
 
     env {
       key   = "DB_CONNECTION"
-      value = "mysql"
+      value = "pgsql"
     }
 
+    # Neon PostgreSQL (#795). Host, user and password are Koyeb Secrets below.
     env {
       key   = "DB_DATABASE"
-      value = "defaultdb"
+      value = "neondb"
     }
 
     env {
       key   = "DB_PORT"
-      value = "22379"
+      value = "5432"
+    }
+
+    # Neon only accepts TLS; require makes a plain connection fail instead of falling back.
+    env {
+      key   = "DB_SSLMODE"
+      value = "require"
     }
 
     # Origin of the GitHub Pages frontend: the CORS allowed origin and Sanctum's stateful domain.
