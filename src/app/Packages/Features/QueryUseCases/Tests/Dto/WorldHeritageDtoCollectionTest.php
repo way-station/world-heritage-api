@@ -9,6 +9,7 @@ use App\Packages\Features\QueryUseCases\Dto\WorldHeritageDtoCollection;
 use App\Packages\Features\QueryUseCases\Factory\Dto\WorldHeritageDtoCollectionFactory;
 use Database\Seeders\CountrySeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -30,12 +31,12 @@ class WorldHeritageDtoCollectionTest extends TestCase
     private function refresh(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             WorldHeritage::truncate();
             Country::truncate();
             DB::table('site_state_parties')->truncate();
             Image::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

@@ -11,6 +11,7 @@ use App\Packages\Domains\WorldHeritage\Ports\WorldHeritageSearchPort;
 
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Mockery;
 use Tests\TestCase;
 
@@ -43,13 +44,13 @@ class SearchWorldHeritagesTest extends TestCase
 
     private function refresh(): void
     {
-        DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+        Schema::disableForeignKeyConstraints();
         WorldHeritage::truncate();
         Country::truncate();
         DB::table('site_state_parties')->truncate();
         Image::truncate();
         WorldHeritageDescription::truncate();
-        DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
     }
 
     public function test_feature_api_ok_with_ids(): void

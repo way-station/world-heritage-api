@@ -10,6 +10,7 @@ use App\Models\WorldHeritage;
 use Database\Seeders\DatabaseSeeder;
 use Tests\TestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class WorldHeritageReadQueryService_findTest extends TestCase
 {
@@ -35,13 +36,13 @@ class WorldHeritageReadQueryService_findTest extends TestCase
     private function refresh(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             WorldHeritage::truncate();
             Country::truncate();
             DB::table('site_state_parties')->truncate();
             Image::truncate();
             WorldHeritageDescription::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

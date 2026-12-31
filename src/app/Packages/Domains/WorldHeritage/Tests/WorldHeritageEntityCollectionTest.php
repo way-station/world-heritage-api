@@ -9,6 +9,7 @@ use App\Models\WorldHeritageDescription;
 use App\Packages\Domains\WorldHeritage\WorldHeritageEntityCollection;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 use App\Packages\Domains\WorldHeritage\WorldHeritageEntity;
 
@@ -31,13 +32,13 @@ class WorldHeritageEntityCollectionTest extends TestCase
     private function refresh(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             WorldHeritage::truncate();
             Country::truncate();
             Image::truncate();
             WorldHeritageDescription::truncate();
             DB::table('site_state_parties')->truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 
