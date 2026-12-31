@@ -9,6 +9,7 @@ use Tests\TestCase;
 use App\Packages\Domains\WorldHeritage\WorldHeritageQueryService;
 use App\Enums\StudyRegion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Models\WorldHeritage;
 use App\Models\Country;
 
@@ -41,12 +42,12 @@ class WorldHeritageQueryService_countEachRegionTest extends TestCase
     private function refresh(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
+            Schema::disableForeignKeyConstraints();
             WorldHeritage::truncate();
             Country::truncate();
             DB::table('site_state_parties')->truncate();
             Image::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 

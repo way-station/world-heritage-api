@@ -5,6 +5,7 @@ namespace App\Packages\Features\Tests;
 use App\Models\User;
 use App\Packages\Features\CommandUseCases\UseCase\User\LoginUseCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -25,10 +26,10 @@ class LoginTest extends TestCase
     private function truncate(): void
     {
         if (env('APP_ENV') === 'testing') {
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=0;');
-            DB::connection('mysql')->table('personal_access_tokens')->truncate();
+            Schema::disableForeignKeyConstraints();
+            DB::table('personal_access_tokens')->truncate();
             User::truncate();
-            DB::connection('mysql')->statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
     }
 
