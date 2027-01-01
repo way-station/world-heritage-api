@@ -11,6 +11,9 @@ The API runs nowhere today: both API services were paused on 2026-09-02. They ar
 Decided: keep the app `changing-cynde` (imported in #735) and delete `intelligent-margery` (instance `nano`, paid). The service itself cannot be imported (the provider does not read `app_name` or `definition` back, so an import plans a replacement), so #736 declares a new one with the Dockerfile builder and the dashboard-made service is deleted before it is created. The instance stays `free`; it can be raised through a Terraform diff if the API must stay awake.
 決定: app `changing-cynde`（#735 で import 済み）を残し、`intelligent-margery`（`nano`、有料）は削除します。サービスは import できない（プロバイダが `app_name` と `definition` を読み込まず、import すると作り直しになる）ため、#736 で Dockerfile の Builder を使う新しいサービスを書き、作る前にダッシュボードで作ったサービスを削除します。インスタンスは `free` のままで、常に起動させる必要が出たら Terraform の差分で上げます。
 
+Update (2026-12-31): the dashboard-made service in `changing-cynde` and the app `intelligent-margery` were deleted, and Terraform created the new service (`4dd35e5a-0d7f-4022-8806-5eabc046f486`, Dockerfile builder). The database behind it changed too: Aiven retired its free MySQL plan and deleted the data on 2026-12-21, so production now uses Neon PostgreSQL (#795), rebuilt with the steps in the README (#796). The tables below describe the state read on 2026-12-30.
+更新（2026-12-31）: `changing-cynde` のダッシュボードで作ったサービスと、app `intelligent-margery` を削除し、Terraform で新しいサービス（`4dd35e5a-0d7f-4022-8806-5eabc046f486`、Dockerfile の Builder）を作りました。DB も変わりました。Aiven が無料の MySQL のプランを終え、2026-12-21 にデータを削除したため、本番は Neon の PostgreSQL（#795）になり、README の手順でデータを作り直しました（#796）。下の表は 2026-12-30 に読み取った時点の状態です。
+
 ## Apps / アプリ
 
 | App | ID | Status | Created | Domain |

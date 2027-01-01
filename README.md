@@ -33,7 +33,7 @@ She needs a tool where she can check the location on a map along with the catego
 ## Tech Stack / 技術スタック
 
 - PHP / Laravel
-- MySQL (Aiven / クラウドデータベース管理)
+- PostgreSQL (Neon / クラウドデータベース)
 - Algolia (Full-text search / 全文検索)
 - Koyeb (Production hosting / 本番ホスティング)
 
@@ -129,8 +129,8 @@ Three arrow types, each one-way:
 - `▼` 縦下向き — レイヤー間のリクエスト方向（上→下）。
 - `▲` Vertical up — response flow back up the layers (bottom → top), transformed at each step.
 - `▲` 縦上向き — レイヤー間のレスポンスの戻り（下→上）。各層で形を変えながら戻る。
-- `◀` Horizontal — data lookup from Algolia into MySQL (search → DB).
-- `◀` 横向き — Algolia から MySQL への ID 引き当て（検索→DB）。
+- `◀` Horizontal — data lookup from Algolia into PostgreSQL (search → DB).
+- `◀` 横向き — Algolia から PostgreSQL への ID 引き当て（検索→DB）。
 
 ```
                           [Browser]
@@ -170,10 +170,10 @@ Three arrow types, each one-way:
 │           │                         │                       │
 └───────────┼─────────────────────────┼───────────────────────┘
             ▼  list / detail          ▼  keyword search
-       ┌─────────┐                ┌───────────┐
-       │  MySQL  │  ◀──── ID ──── │  Algolia  │
-       │  (DB)   │                │ (Search)  │
-       └─────────┘                └───────────┘
+       ┌────────────┐             ┌───────────┐
+       │ PostgreSQL │  ◀─── ID ── │  Algolia  │
+       │    (DB)    │             │ (Search)  │
+       └────────────┘             └───────────┘
 ```
 
 Search path: Algolia returns matched IDs → DB lookup → Entity → DTO → ViewModel → JSON.
