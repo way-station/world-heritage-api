@@ -25,11 +25,12 @@ class SubscriptionFactoryTest extends TestCase
         $subscription = SubscriptionFactory::build([
             'tier'       => 'premium',
             'expires_at' => '2027-01-01 00:00:00',
+            'now'        => '2026-01-01 00:00:00',
         ]);
 
         $this->assertInstanceOf(Subscription::class, $subscription);
         $this->assertFalse($subscription->isFree());
-        $this->assertTrue($subscription->isActive(new DateTimeImmutable('2026-01-01')));
+        $this->assertTrue($subscription->isActive());
     }
 
     public function test_build_accepts_datetime_immutable_for_expires_at(): void
@@ -39,10 +40,11 @@ class SubscriptionFactoryTest extends TestCase
         $subscription = SubscriptionFactory::build([
             'tier'       => 'premium',
             'expires_at' => $expiresAt,
+            'now'        => new DateTimeImmutable('2026-01-01'),
         ]);
 
         $this->assertInstanceOf(Subscription::class, $subscription);
-        $this->assertTrue($subscription->isActive(new DateTimeImmutable('2026-01-01')));
+        $this->assertTrue($subscription->isActive());
     }
 
     public function test_build_accepts_string_for_now(): void
