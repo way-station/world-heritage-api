@@ -76,6 +76,50 @@ php artisan app:world-heritage-build \
 ```bash
 php artisan world-heritage:import-japanese-names --force
 ```
+
+### Rebuild the production database / 本番 DB の再構築
+Production uses Neon PostgreSQL. If the database is lost, rebuild it from the local `heritage-app` container: the source files under `src/storage/app/private/unesco/` are in neither git nor the production image.
+本番の DB は Neon の PostgreSQL です。DB が失われたときは、手元の `heritage-app` コンテナから作り直します。元データ（`src/storage/app/private/unesco/`）は git にも本番のイメージにも入っていません。
+
+1. Get the connection string of the `production` branch, unpooled, with the Neon CLI (or the console's "Connect"), and write it to an env file **outside the repository** (`chmod 600`).
+   Neon の CLI（またはコンソールの「Connect」）で `production` ブランチの接続文字列（プーラーなし）を取り、**リポジトリの外**の env ファイルに書きます。
+   ```bash
+   neon connection-string production --database-name neondb
+   ```
+   ```dotenv
+   DB_CONNECTION=pgsql
+   DB_HOST=<host>
+   DB_PORT=5432
+   DB_DATABASE=neondb
+   DB_USERNAME=<user>
+   DB_PASSWORD=<password>
+   DB_SSLMODE=require
+   ```
+2. Check the target. Pass the file with `--env-file` from the host shell: inside `docker compose exec app bash` the command reads `src/.env` and writes to the local database instead.
+   接続先を確かめます。Mac のターミナルから `--env-file` で渡してください。コンテナの shell の中で実行すると `src/.env` が使われ、手元の DB に書き込まれます。
+   ```bash
+   docker exec --env-file /path/to/neon.env heritage-app php artisan db:show   # Database: neondb
+   ```
+3. Run the build. No `--dump` (uses the local source files) and no `--algolia` (the Algolia index is separate; add `--algolia --algolia-truncate` only if it is lost too).
+   ビルドを実行します。`--dump` なし（手元の元データを使う）、`--algolia` なし（Algolia の索引も失われたときだけ付ける）。
+   ```bash
+   docker exec -it --env-file /path/to/neon.env heritage-app \
+     php artisan app:world-heritage-build --fresh --jp --pretty --translate-jp --translate-jp-from-json --force
+   ```
+   The Japanese description step writes one row at a time, so over the network it takes about 20–30 minutes.
+   日本語の説明文の段階は 1 行ずつ書き込むため、20〜30 分ほどかかります。
+4. Check the row counts and that `/api/v1/heritages` returns 200.
+   行数と、`/api/v1/heritages` が 200 を返すことを確かめます。
+
+   | Table | Rows |
+   |---|---|
+   | world_heritage_sites | 1,248 |
+   | world_heritage_site_images | 25,140 |
+   | site_state_parties | 1,353 |
+   | world_heritage_descriptions | 1,248 |
+   | countries | 170 |
+   | world_heritage_site_country_exceptions | 1 |
+
 ## Architecture Overview / アーキテクチャ概要
 
 Three arrow types, each one-way:
