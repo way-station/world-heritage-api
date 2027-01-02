@@ -78,8 +78,12 @@ php artisan world-heritage:import-japanese-names --force
 ```
 
 ### Rebuild the production database / 本番 DB の再構築
-Production uses Neon PostgreSQL. If the database is lost, rebuild it from the local `heritage-app` container: the source files under `src/storage/app/private/unesco/` are in neither git nor the production image.
-本番の DB は Neon の PostgreSQL です。DB が失われたときは、手元の `heritage-app` コンテナから作り直します。元データ（`src/storage/app/private/unesco/`）は git にも本番のイメージにも入っていません。
+Production uses Neon PostgreSQL. If the database is lost, restore the weekly backup (next section) or rebuild it from the local `heritage-app` container. The source files under `src/storage/app/private/unesco/` are not in the production image, and part of them is not in this repository: the raw UNESCO dump and the untracked `normalized/` files are kept in the private repository `way-station/world-heritage-data`. Copy them in first:
+本番の DB は Neon の PostgreSQL です。DB が失われたときは、週 1 回のバックアップから戻すか（次の節）、手元の `heritage-app` コンテナから作り直します。元データ（`src/storage/app/private/unesco/`）は本番のイメージに入っていません。UNESCO の生データと、git に入っていない `normalized/` のファイルは、非公開のリポジトリ `way-station/world-heritage-data` に置いています。先にコピーしてください。
+```bash
+git clone git@github.com:way-station/world-heritage-data.git
+cp -R world-heritage-data/unesco/. world-heritage-api/src/storage/app/private/unesco/
+```
 
 1. Get the connection string of the `production` branch, unpooled, with the Neon CLI (or the console's "Connect"), and write it to an env file **outside the repository** (`chmod 600`).
    Neon の CLI（またはコンソールの「Connect」）で `production` ブランチの接続文字列（プーラーなし）を取り、**リポジトリの外**の env ファイルに書きます。
@@ -119,6 +123,28 @@ Production uses Neon PostgreSQL. If the database is lost, rebuild it from the lo
    | world_heritage_descriptions | 1,248 |
    | countries | 170 |
    | world_heritage_site_country_exceptions | 1 |
+
+### Restore the production backup / 本番のバックアップからの復元
+`.github/workflows/db_backup.yml` dumps the production database every Sunday 03:00 JST (and on manual dispatch), encrypts it with the `BACKUP_PASSPHRASE` secret (GPG, AES256) and keeps it as an artifact for 90 days. The passphrase is also in the maintainer's macOS keychain (service `world-heritage-db-backup`).
+`.github/workflows/db_backup.yml` が毎週日曜 03:00（JST、手動でも実行可）に本番の DB をダンプし、Secret の `BACKUP_PASSPHRASE` で暗号化して、成果物として 90 日残します。パスフレーズは管理者の macOS のキーチェーン（サービス名 `world-heritage-db-backup`）にもあります。
+
+Neon's free plan can restore only the last 6 hours, so use this backup for anything older.
+Neon の無料プランで戻せるのは直近 6 時間だけなので、それより前はこのバックアップを使います。
+
+1. Download the latest artifact. / 最新の成果物を取ります。
+   ```bash
+   gh run download --repo way-station/world-heritage-api \
+     "$(gh run list --repo way-station/world-heritage-api --workflow db_backup.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')"
+   ```
+2. Decrypt and restore into an empty PostgreSQL 18 database. Neon adds `SET (pg_attver=…)` column options that plain PostgreSQL rejects, so those lines are dropped.
+   復号して、空の PostgreSQL 18 の DB に戻します。Neon は普通の PostgreSQL が受け付けない列の設定（`SET (pg_attver=…)`）を付けるので、その行を外します。
+   ```bash
+   gpg --decrypt neondb-*.dump.gpg \
+     | pg_restore --no-owner --no-privileges -f - \
+     | grep -v '^ALTER TABLE ONLY .* SET (pg_attver=[0-9]*);$' \
+     | psql -v ON_ERROR_STOP=1 "$TARGET_DATABASE_URL"
+   ```
+3. Check the row counts with the table in the previous section. / 前の節の表で行数を確かめます。
 
 ## Architecture Overview / アーキテクチャ概要
 
