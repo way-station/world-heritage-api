@@ -12,7 +12,6 @@ services:
     environment:
       PORT: 8080
     depends_on:
-      - mysql
       - postgres
     working_dir: /var/www
     volumes:
@@ -20,38 +19,7 @@ services:
     networks:
       - heritage-net
 
-  mysql:
-    image: mysql:8.0
-    container_name: heritage-mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: world-heritage
-      MYSQL_USER: world-heritage
-      MYSQL_PASSWORD: world-heritage
-      MYSQL_DATABASE: world_heritage_local
-    ports:
-      - "2306:3306"
-    volumes:
-      - db_data:/var/lib/mysql
-      - ./environment/mysql-init:/docker-entrypoint-initdb.d:ro
-    networks:
-      - heritage-net
-
-  mysql_test:
-    image: mysql:8.0
-    container_name: heritage-mysql-test
-    environment:
-      MYSQL_ROOT_PASSWORD: world-heritage
-      MYSQL_USER: world-heritage
-      MYSQL_PASSWORD: world-heritage
-      MYSQL_DATABASE: world_heritage_test
-    ports:
-      - "2307:3306"
-    networks:
-      - heritage-net
-
-  # PostgreSQL replaces MySQL (#798). Both run side by side until the
-  # responses are compared (#792); MySQL is removed in #797.
-  # The major version matches production (decided in #798).
+  # PostgreSQL (#798). Production runs on Neon.
   postgres:
     image: postgres:17
     container_name: heritage-postgres
@@ -88,24 +56,8 @@ services:
     networks:
       - heritage-net
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    container_name: heritage-phpmyadmin
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-      PMA_USER: world-heritage
-      PMA_PASSWORD: world-heritage
-    ports:
-      - "127.0.0.1:8081:80"
-    depends_on:
-      - mysql
-    networks:
-      - heritage-net
-
 networks:
   heritage-net:
 
 volumes:
-  db_data:
   pg_data:

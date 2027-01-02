@@ -33,18 +33,19 @@ jobs:
         php: ['8.4']
 
     services:
-      mysql:
-        image: mysql:8.0
+      # Same major version as local Docker (docker-compose.yml postgres_test).
+      # Plain test credentials, not secrets; .env.ci holds the same values.
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: ${{ secrets.DB_DATABASE }}
-          MYSQL_USER: ${{ secrets.DB_USERNAME }}
-          MYSQL_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          POSTGRES_USER: world-heritage
+          POSTGRES_PASSWORD: world-heritage
+          POSTGRES_DB: world_heritage_test
           TZ: Asia/Tokyo
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd "mysqladmin ping"
+          --health-cmd "pg_isready -U world-heritage -d world_heritage_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -77,18 +78,6 @@ jobs:
 
       - name: Ensure newline at end of .env.testing
         run: printf '\n' >> .env.testing
-        working-directory: ./src
-
-      - name: Set environment variables
-        run: |
-          {
-            echo "DB_CONNECTION=mysql"
-            echo "DB_HOST=127.0.0.1"
-            echo "DB_PORT=${{ secrets.DB_PORT }}"
-            echo "DB_DATABASE=${{ secrets.DB_DATABASE }}"
-            echo "DB_USERNAME=${{ secrets.DB_USERNAME }}"
-            echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}"
-          } >> .env.testing
         working-directory: ./src
 
       - name: Generate application key

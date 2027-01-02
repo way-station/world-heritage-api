@@ -47,7 +47,7 @@
 
 - テストファイルはすべて `app/Packages/` 配下に置く（`tests/` ではない）
   - phpunit.xml が `app/Packages` のみをスキャンするため
-- Infra 層のテストは実 DB（Docker の `heritage-mysql-test`）を使ったインテグレーションテストにする（Mockery 不使用）
+- Infra 層のテストは実 DB（Docker の `heritage-postgres-test`）を使ったインテグレーションテストにする（Mockery 不使用）
 - Application 層・Domain 層のテストは Mockery を使ったユニットテストにする
 - void を返すメソッドのテストでは `#[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]` アトリビュートを使う
 

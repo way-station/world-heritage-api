@@ -232,4 +232,27 @@ class WorldHeritageQueryService_countEachRegionTest extends TestCase
         $this->assertSame(1, $result[StudyRegion::OCEANIA->value]);
         $this->assertArrayNotHasKey(StudyRegion::UNKNOWN->value, $result);
     }
+
+    public function test_count_each_region_keeps_study_region_order(): void
+    {
+        // Inserted in an order unlike StudyRegion, so the database's own GROUP BY order cannot match by chance.
+        DB::table('world_heritage_sites')->insert([
+            $this->baseRecord(['id' => 101, 'study_region' => StudyRegion::OCEANIA->value]),
+            $this->baseRecord(['id' => 102, 'study_region' => StudyRegion::SOUTH_AMERICA->value]),
+            $this->baseRecord(['id' => 103, 'study_region' => StudyRegion::EUROPE->value]),
+            $this->baseRecord(['id' => 104, 'study_region' => StudyRegion::EUROPE->value]),
+            $this->baseRecord(['id' => 105, 'study_region' => StudyRegion::AFRICA->value]),
+        ]);
+
+        $result = $this->queryService->getEachRegionsHeritagesCount();
+
+        $this->assertSame([
+            StudyRegion::AFRICA->value,
+            StudyRegion::ASIA->value,
+            StudyRegion::EUROPE->value,
+            StudyRegion::NORTH_AMERICA->value,
+            StudyRegion::SOUTH_AMERICA->value,
+            StudyRegion::OCEANIA->value,
+        ], array_keys($result));
+    }
 }
